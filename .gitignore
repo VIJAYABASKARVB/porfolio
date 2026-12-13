@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env*
+.agents/
+.codex/
+skills-lock.json
+content/resume.pdf
+.portfolio/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+*.log
+test-results/
+.taste-skill/

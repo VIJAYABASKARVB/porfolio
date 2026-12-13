@@ -1,0 +1,12 @@
+.portfolio/
+.env*
+tests/
+test-results/
+.next/
+node_modules/
+*.log
+.agents/
+.taste-skill/
+.codex/
+content/resume.pdf
+skills-lock.json

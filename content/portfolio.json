@@ -1,0 +1,128 @@
+{
+  "profile": {
+    "name": "Vijaya Baskar P",
+    "role": "Full‑stack developer & AI engineer",
+    "status": "B.Tech · Class of 2026",
+    "bio": "I build web apps and AI tools that route support tickets, protect passwords and forecast energy use.",
+    "resume": "/resume.pdf"
+  },
+  "projects": [
+    {
+      "title": "Support Ticket Classifier",
+      "description": "Routes support requests to the right team and labels each ticket by issue, priority and sentiment.",
+      "technologies": ["Python", "LangGraph", "FastAPI"],
+      "github": "https://github.com/VIJAYABASKARVB/Support-Ticket-Classifier",
+      "live": "https://support-ticket-classifier-ui.onrender.com",
+      "details": [
+        "Routing tickets by hand takes time. The messages can also contain personal information that should stay out of the model prompt.",
+        "I used Python, LangChain, FastAPI and the Groq API. Before classification, the pipeline redacts personal information with regular expressions and uses a separate model check to flag prompt injection. Failed requests retry up to three times with exponential backoff before returning a default classification.",
+        "On 25 labeled tickets, the classifier got the category and team right for all 25. It assigned the correct priority in 80% of cases. Across four prompt versions, exact matches across all fields rose from 24% to 52%."
+      ]
+    },
+    {
+      "title": "Zero Vault",
+      "description": "A password manager that encrypts vault entries in the browser before they reach the server.",
+      "technologies": ["React", "Express", "MongoDB"],
+      "github": "https://github.com/VIJAYABASKARVB/zero-vault",
+      "live": "https://zero-vault-frontend-nine.vercel.app/",
+      "details": [
+        "People need to create, read, update and delete vault entries without sending plaintext passwords to the server.",
+        "I used the Web Crypto API for AES-256-GCM encryption and PBKDF2-SHA-256 key derivation with 210,000 iterations. Clerk authenticates nine API routes. Two Inngest functions sync account creation and deletion.",
+        "The browser handles all four vault operations while the database stores encrypted entries. An embedded Mongoose schema with three unique indexes avoids joins. I deployed the 13-component React interface on Vercel."
+      ]
+    },
+    {
+      "title": "IoT Energy Monitor",
+      "description": "A dashboard for FORGE that tracks power use in real time and forecasts consumption and costs.",
+      "technologies": ["ESP32", "Streamlit", "Prophet"],
+      "github": "",
+      "live": "",
+      "details": [
+        "The team needed a quick way to spot voltage changes and see how consumption varied across working hours and weekends.",
+        "I paired an ESP32 with SCT-013 and ZMPT101B sensors to calculate RMS voltage, current and power. The device logged readings to Google Sheets. A Streamlit dashboard used gspread to refresh Plotly charts every 30 seconds and checked voltage quality against Indian grid standards.",
+        "The monitoring system helped save 18% in energy and improved monitoring efficiency by 40%. The Prophet forecasting module predicted consumption and costs 2 to 24 hours ahead, with confidence bands and CSV export."
+      ]
+    },
+    {
+      "title": "Room Automation",
+      "description": "Presence sensors control lights and fans across five rooms at FORGE, cutting energy use by 20% and saving four hours of manual work each week.",
+      "technologies": ["mmWave", "IoT", "Automation"],
+      "github": "",
+      "live": "",
+      "details": []
+    }
+  ],
+  "about": "I studied Artificial Intelligence and Data Science at Kumaraguru College of Technology. At FORGE, I built an energy dashboard that shows current power use and forecasts costs for the next 24 hours.\n\nMy recent work includes a support ticket classifier and a password manager that encrypts data in the browser.",
+  "skills": [
+    {
+      "category": "Languages",
+      "icon": "Code",
+      "tools": ["JavaScript", "Python", "SQL", "C++", "HTML", "CSS"]
+    },
+    {
+      "category": "AI & machine learning",
+      "icon": "Brain",
+      "tools": ["LangChain", "LangGraph", "TensorFlow", "pandas", "NumPy"]
+    },
+    {
+      "category": "Frontend",
+      "icon": "Layers",
+      "tools": ["React", "Tailwind CSS", "shadcn/ui"]
+    },
+    {
+      "category": "Backend",
+      "icon": "Terminal",
+      "tools": ["Node.js", "Express.js", "FastAPI", "REST APIs"]
+    },
+    {
+      "category": "Databases",
+      "icon": "Database",
+      "tools": ["MongoDB", "SQL"]
+    },
+    {
+      "category": "Developer tools",
+      "icon": "Wrench",
+      "tools": ["Git", "GitHub", "Docker"]
+    }
+  ],
+  "experience": [
+    {
+      "role": "Innovation Engineer Trainee",
+      "company": "FORGE Innovation & Ventures",
+      "period": "Jan – Jul 2025",
+      "description": "Built an ESP32 energy monitor, a forecasting dashboard and presence-based lighting and fan controls for five rooms."
+    },
+    {
+      "role": "B.Tech in AI & Data Science",
+      "company": "Kumaraguru College of Technology",
+      "period": "Nov 2022 – May 2026",
+      "description": "CGPA of 8.1 out of 10."
+    },
+    {
+      "role": "IBM AI Engineering",
+      "company": "IBM · Coursera",
+      "period": "Certification",
+      "description": "Completed 13 courses covering deep learning, LLMs, LangChain, retrieval-augmented generation, Keras, PyTorch and TensorFlow.",
+      "url": "https://coursera.org/verify/professional-cert/0VWDPPOO1027"
+    },
+    {
+      "role": "Higher Secondary Certificate",
+      "company": "Keartiman Matriculation Higher Secondary School",
+      "period": "Jun 2021 – May 2022",
+      "description": "HSC · 89.5%"
+    },
+    {
+      "role": "Secondary School Leaving Certificate",
+      "company": "St Paul’s Matriculation Higher Secondary School",
+      "period": "Jun 2019 – May 2020",
+      "description": "SSLC · 77.2%"
+    }
+  ],
+  "contact": {
+    "heading": "Let’s talk about your project.",
+    "email": "vijayabaskar815@gmail.com",
+    "github": "https://github.com/VIJAYABASKARVB",
+    "linkedin": "https://www.linkedin.com/in/vijayabaskar111/"
+  },
+  "accent": "#dafa9c"
+}
