@@ -24,6 +24,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       data-type="software"
       data-radius="soft"
       data-buttons="tonal"

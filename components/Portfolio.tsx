@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type CSSProperties } from "react";
+import { inView, motion, MotionConfig, useAnimate, useScroll, useTransform } from "motion/react";
 import {
   ArrowDown,
   CalendarDays,
@@ -20,6 +21,7 @@ import {
 } from "lucide-react";
 import portfolio from "@/content/portfolio.json";
 import Stack from "./Stack";
+import { useWheelScroll } from "./useWheelScroll";
 import Script from "next/script";
 
 const skillIcons: Record<string, typeof Code> = {
@@ -174,18 +176,74 @@ function Mark() {
   );
 }
 
-export default function Portfolio() {
-  const [menu, setMenu] = useState(false);
+function useActiveSection() {
   const [active, setActive] = useState("home");
+
   useEffect(() => {
-    function scroll() {
-      const all = Array.from(document.querySelectorAll<HTMLElement>("[data-nav]"));
-      setActive(all.filter((el) => el.getBoundingClientRect().top <= 140).at(-1)?.id || "home");
-    }
-    scroll();
-    window.addEventListener("scroll", scroll, { passive: true });
-    return () => window.removeEventListener("scroll", scroll);
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("[data-nav]"));
+    const footer = document.querySelector("footer");
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        const first = sections.find((section) => visible.has(section));
+        if (footer && visible.has(footer)) setActive("contact");
+        else if (first) setActive(first.id);
+      },
+      { rootMargin: "-120px 0px 0px" },
+    );
+    sections.forEach((section) => observer.observe(section));
+    if (footer) observer.observe(footer);
+    return () => observer.disconnect();
   }, []);
+
+  return active;
+}
+
+function useScrollReveals() {
+  const [scope, animate] = useAnimate<HTMLElement>();
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const wide = window.matchMedia("(min-width: 901px)");
+    const items = scope.current.querySelectorAll<HTMLElement>(
+      ".block-section h2, .project-card, .about-text, .glass, .skill, .timeline > div, .contact-mail",
+    );
+    return inView(items, (element, entry) => {
+      if (reduced.matches || entry.boundingClientRect.top < window.innerHeight * 0.25) return;
+      const secondColumn =
+        wide.matches &&
+        element.matches(".project-card:nth-child(even), .skill:nth-child(even), .glass");
+      animate(
+        element,
+        { opacity: [0.3, 1], transform: ["translateY(22px)", "translateY(0px)"] },
+        { duration: 0.46, delay: secondColumn ? 0.065 : 0, ease: [0.22, 1, 0.36, 1] },
+      );
+    });
+  }, [scope, animate]);
+
+  return scope;
+}
+
+export default function Portfolio() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <PortfolioPage />
+    </MotionConfig>
+  );
+}
+
+function PortfolioPage() {
+  const [menu, setMenu] = useState(false);
+  useWheelScroll(menu);
+  const active = useActiveSection();
+  const main = useScrollReveals();
+  const { scrollY, scrollYProgress } = useScroll({ trackContentSize: true });
+  const stackOffset = useTransform(scrollY, [0, 850], [0, 68]);
+
   useEffect(() => {
     if (!menu) return;
     const close = (event: KeyboardEvent) => {
@@ -214,8 +272,18 @@ export default function Portfolio() {
         } as CSSProperties
       }
     >
-      <Script src="/assets/portfolio.js" type="module" strategy="afterInteractive" />
+      <Script
+        src="/assets/portfolio.js"
+        type="module"
+        crossOrigin="anonymous"
+        strategy="afterInteractive"
+      />
       <header className={"top nav nav-mega" + (menu ? " is-open" : "")}>
+        <motion.div
+          className="scroll-progress"
+          aria-hidden="true"
+          style={{ scaleX: scrollYProgress }}
+        />
         <div className="wrap nav__bar">
           <a className="skip-link" href="#top">
             Skip to content
@@ -229,6 +297,7 @@ export default function Portfolio() {
               <a
                 key={n}
                 href={"#" + n}
+                aria-current={active === n ? "location" : undefined}
                 onClick={() => setMenu(false)}
                 className={"nav__link " + (active === n ? "current" : "")}
               >
@@ -240,6 +309,7 @@ export default function Portfolio() {
             <a
               className="top-contact btn btn--secondary"
               href="#contact"
+              aria-current={active === "contact" ? "location" : undefined}
               onClick={() => setMenu(false)}
             >
               Let’s talk <ArrowUpRight size={17} />
@@ -258,7 +328,7 @@ export default function Portfolio() {
         </div>
       </header>
 
-      <main id="top">
+      <main ref={main} id="top">
         <section
           id="home"
           className="hero hero--triptych"
@@ -280,7 +350,7 @@ export default function Portfolio() {
                   <span className="accent">.</span>
                 </h1>
               </div>
-              <Stack />
+              <Stack offset={stackOffset} />
               <div className="intro hero__cta">
                 {profile.role && <p className="role">{profile.role}</p>}
                 {profile.bio && <p className="hero__lead">{profile.bio}</p>}

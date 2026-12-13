@@ -23,12 +23,31 @@ try {
   });
 
   const { projects, profile } = JSON.parse(await readFile("content/portfolio.json", "utf8"));
-  const page = await browser.newPage();
+  const page = await browser.newPage({ reducedMotion: "no-preference" });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.setDefaultTimeout(10000);
   await page.goto(url);
   assert.ok((await page.locator("h1").innerText()).includes(profile.name));
+  const scrollBehavior = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior);
+  assert.equal(await scrollBehavior(), "smooth");
+  const waitForProjects = () =>
+    page.waitForFunction(
+      () => Math.abs(document.querySelector("#projects").getBoundingClientRect().top) < 1,
+    );
+  await page.mouse.wheel(0, 150);
+  await page.waitForFunction(() => window.scrollY === 150);
+  await page.locator('.hero__cta a[href="#projects"]').click();
+  await waitForProjects();
+  await page.locator('nav a[href="#projects"][aria-current="location"]').waitFor();
+  assert.ok(
+    await page.evaluate(
+      () =>
+        document.querySelector("#projects h2").getBoundingClientRect().top >=
+        document.querySelector("header").getBoundingClientRect().bottom,
+    ),
+  );
   assert.equal(await page.locator("#projects img").count(), 0);
   assert.equal(await page.locator(".project-card").count(), projects.length);
   for (const [index, project] of projects.entries()) {
@@ -61,11 +80,17 @@ try {
       await page.getByRole("button", { name: "Toggle navigation" }).click();
       await page.getByRole("navigation").getByText("Projects", { exact: true }).click();
       await page.waitForURL((location) => location.hash === "#projects");
+      await waitForProjects();
     }
   }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await scrollBehavior(), "auto");
+  assert.ok(await page.locator(".scroll-progress").isHidden());
+  await page.locator(".brand").click();
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
   assert.deepEqual(errors, []);
   console.log(
-    "Passed static project text, links, case studies, PDF, removed routes and responsive navigation.",
+    "Passed project content, links, PDF, removed routes, responsive navigation, scrolling and reduced motion.",
   );
 } finally {
   await browser?.close();

@@ -1,5 +1,6 @@
 "use client";
 import { useId } from "react";
+import { motion, type MotionValue } from "motion/react";
 
 // The three faces share one isometric projection and a continuous beveled rim.
 const face =
@@ -8,12 +9,13 @@ const side =
   "M60 0 Q60 10 80 20 L264 112 Q300 130 336 112 L520 20 Q540 10 540 0 V32 Q540 42 520 52 L336 144 Q300 162 264 144 L80 52 Q60 42 60 32 Z";
 const seam = "M60 0 Q60 10 80 20 L264 112 Q300 130 336 112 L520 20 Q540 10 540 0";
 const bars = Array.from({ length: 30 }, (_, i) => i);
-export default function Stack() {
+export default function Stack({ offset }: { offset: MotionValue<number> }) {
   const id = "stack" + useId().replace(/[^a-zA-Z0-9]/g, "");
   const fill = (key: string) => "url(#" + id + key + ")";
   return (
-    <div
+    <motion.div
       className="stack ly-collage"
+      style={{ y: offset }}
       data-m-loop=""
       data-visual=""
       aria-label="An interactive illustration of three software layers"
@@ -247,6 +249,6 @@ export default function Stack() {
           </g>
         </g>
       </svg>
-    </div>
+    </motion.div>
   );
 }
